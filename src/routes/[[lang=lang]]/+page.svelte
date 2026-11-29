@@ -122,7 +122,7 @@
       style="contain: layout paint;"
       class="font-poppins from-primary-400 via-secondary to-primary-text bg-gradient-to-r bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-5xl lg:text-6xl"
     >
-      Patrik Mintěl
+      Láďa Mintěl
     </h1>
 
     <div
