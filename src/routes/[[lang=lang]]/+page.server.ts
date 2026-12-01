@@ -86,8 +86,27 @@ export const load = (async ({ parent }) => {
   return {
     planetArticles,
     meta: {
-      title: isCs ? 'Hlavní stránka' : 'Home',
-      description: data.lang.default_desc
+      fullTitle: isCs
+        ? 'Patrik Mintěl | Web Developer & Astrofotograf'
+        : 'Patrik Mintěl | Web Developer & Astrophotographer',
+      description: data.lang.default_desc,
+      keywords: isCs
+        ? [
+            'Patrik Mintěl',
+            'astrofotografie',
+            'web developer',
+            'SvelteKit',
+            'galerie',
+            'projekty'
+          ]
+        : [
+            'Patrik Mintěl',
+            'astrophotography',
+            'web developer',
+            'SvelteKit',
+            'gallery',
+            'projects'
+          ]
     }
   };
 }) satisfies PageServerLoad;

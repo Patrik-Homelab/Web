@@ -16,7 +16,7 @@ export const load = (async ({ params, url, cookies }) => {
       path += `?${queryParams}`;
     }
 
-    redirect(302, `/cs${path}`);
+    redirect(301, `/cs${path}`);
   }
 
   const lang = params.lang as keyof typeof languages;

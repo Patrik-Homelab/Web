@@ -29,7 +29,11 @@ export const load = (async ({ parent }) => {
     description:
       lang === 'cs'
         ? 'Přehled webových aplikací, nástrojů, Discord botů a open-source projektů, na kterých jsem pracoval.'
-        : 'A showcase of web applications, tools, Discord bots, and open-source projects I have worked on.'
+        : 'A showcase of web applications, tools, Discord bots, and open-source projects I have worked on.',
+    breadcrumbs: [
+      { name: parentData.lang.navigation.home, path: '/' },
+      { name: parentData.lang.navigation.projects, path: '/projects' }
+    ]
   };
 
   try {

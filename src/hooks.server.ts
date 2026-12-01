@@ -1,8 +1,22 @@
 import type { Handle } from '@sveltejs/kit';
+import { CANONICAL_ORIGIN } from './lib/seo';
 import { getClientIp } from './lib/server/network';
 import { logVisitor } from './lib/server/visitorLogger';
 
+const LEGACY_HOSTS = new Set(['patrick115.eu', 'www.patrick115.eu']);
+
 export const handle = (async ({ event, resolve }) => {
+  const host = event.url.hostname.toLowerCase();
+  if (LEGACY_HOSTS.has(host)) {
+    const target = `${CANONICAL_ORIGIN}${event.url.pathname}${event.url.search}`;
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: target
+      }
+    });
+  }
+
   const response = await resolve(event, {
     transformPageChunk: ({ html }) => html.replace('%lang%', event.params.lang || 'cs')
   });

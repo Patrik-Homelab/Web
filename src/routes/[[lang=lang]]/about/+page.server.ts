@@ -9,7 +9,11 @@ export const load = (async ({ parent }) => {
       title: data.lang.navigation.about,
       description: isCs
         ? 'O mně - Patrik Mintěl. Vzdělání, programátorské projekty, astrofotografie, technologie a časová osa.'
-        : 'About me - Patrik Mintěl. Education, programming projects, astrophotography, tech stack, and career timeline.'
+        : 'About me - Patrik Mintěl. Education, programming projects, astrophotography, tech stack, and career timeline.',
+      breadcrumbs: [
+        { name: data.lang.navigation.home, path: '/' },
+        { name: data.lang.navigation.about, path: '/about' }
+      ]
     }
   };
 }) satisfies PageServerLoad;

@@ -105,7 +105,8 @@
 
   let selectedLanguage = $state(_state.selectedLang);
   $effect(() => {
-    let target = `/${selectedLanguage}${_state.path}`;
+    const cleanPath = _state.path === '/' ? '' : _state.path;
+    let target = `/${selectedLanguage}${cleanPath}`;
     untrack(() => {
       if (page.url.pathname !== target) {
         const queryParams = page.url.searchParams.toString();
@@ -119,6 +120,9 @@
       }
     });
   });
+
+  const navHref = (path: string) =>
+    path === '/' ? `/${selectedLanguage}` : `/${selectedLanguage}${path}`;
 
   let mobileOpened = $state(false);
   let dropdownOpen = $state(false);
@@ -201,7 +205,7 @@
   >
     <!-- Left: Brand / Title -->
     <a
-      href="/{selectedLanguage}/"
+      href="/{selectedLanguage}"
       class="flex shrink-0 items-center gap-2 align-middle transition-opacity duration-200 hover:opacity-90"
     >
       <span
@@ -211,12 +215,12 @@
     </a>
 
     <!-- Center: Desktop Navigation -->
-    <nav class="font-poppins hidden items-center lg:flex">
+    <nav aria-label="Main navigation" class="font-poppins hidden items-center lg:flex">
       <div class="flex flex-nowrap items-center justify-center gap-x-1 xl:gap-x-1.5">
         {#each filteredNavigation as item, index (index)}
           {@const isActive = _isActive(item)}
           <a
-            href="/{selectedLanguage}{item.path}"
+            href={navHref(item.path)}
             class={[
               'flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-sm transition-all duration-300 ease-in-out xl:gap-2 xl:px-3.5 xl:py-2 xl:text-base',
               isActive
@@ -336,13 +340,14 @@
 
     <!-- Centered Fullscreen Mobile Menu Items -->
     <nav
+      aria-label="Mobile navigation"
       class="font-poppins mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-8 pb-16"
     >
       {#each filteredNavigation as item, index (index)}
         {@const isActive = _isActive(item)}
         <a
           onclick={() => (mobileOpened = false)}
-          href="/{selectedLanguage}{item.path}"
+          href={navHref(item.path)}
           class={[
             'flex w-full max-w-xs items-center justify-center gap-3 rounded-full border px-8 py-3.5 text-center text-xl font-bold transition-all',
             isActive
