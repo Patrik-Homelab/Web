@@ -9,4 +9,3 @@ Disallow: /en/admin
 Disallow: /en/admin/
 
 Sitemap: https://patrik.mintel.cz/sitemap.xml
-Sitemap: https://patrick115.eu/sitemap.xml

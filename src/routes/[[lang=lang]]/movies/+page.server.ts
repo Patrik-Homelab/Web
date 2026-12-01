@@ -39,7 +39,11 @@ export const load = (async ({ parent }) => {
           description:
             lang === 'cs'
               ? 'Filmy a seriály, které jsem viděl, včetně hodnocení a recenzí.'
-              : 'Movies and TV series I have watched, including personal reviews and ratings.'
+              : 'Movies and TV series I have watched, including personal reviews and ratings.',
+          breadcrumbs: [
+            { name: parentData.lang.navigation.home, path: '/' },
+            { name: parentData.lang.navigation.movies, path: '/movies' }
+          ]
         }
       };
     }
@@ -67,7 +71,11 @@ export const load = (async ({ parent }) => {
       description:
         lang === 'cs'
           ? 'Filmy a seriály, které jsem viděl, včetně hodnocení a recenzí.'
-          : 'Movies and TV series I have watched, including personal reviews and ratings.'
+          : 'Movies and TV series I have watched, including personal reviews and ratings.',
+      breadcrumbs: [
+        { name: parentData.lang.navigation.home, path: '/' },
+        { name: parentData.lang.navigation.movies, path: '/movies' }
+      ]
     }
   };
 }) satisfies PageServerLoad;

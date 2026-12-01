@@ -127,7 +127,11 @@ export const load = (async ({ parent, url }) => {
     meta: {
       title: data.lang.live_photo.title,
       description: data.lang.live_photo.description,
-      image: nina.haveImage() ? `${url.origin}/api/live-image` : undefined
+      image: nina.haveImage() ? `${url.origin}/api/live-image` : undefined,
+      breadcrumbs: [
+        { name: data.lang.navigation.home, path: '/' },
+        { name: data.lang.live_photo.title, path: '/live-photo' }
+      ]
     }
   };
 }) satisfies PageServerLoad;

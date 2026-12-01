@@ -1,4 +1,5 @@
 import type { UserState } from '$/types/types';
+import type { PageMeta } from './seo';
 import type { z } from 'zod';
 import template from './lang/_template';
 
@@ -17,12 +18,7 @@ type State = {
   path: string;
   userState: UserState;
   starsEnabled?: boolean;
-  meta?: {
-    title?: string;
-    description?: string;
-    type?: string;
-    image?: string;
-  };
+  meta?: PageMeta;
 };
 
 const state = $state({}) as State;
