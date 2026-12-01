@@ -257,7 +257,7 @@
 
   <!-- View Mode Switcher: Segmented Capsule Control -->
   <div
-    class="mx-auto mb-10 flex rounded-full border border-white/15 bg-slate-950/60 p-1 font-semibold shadow-2xl backdrop-blur-md"
+    class="mx-auto mb-6 flex rounded-full border border-white/15 bg-slate-950/60 p-1 font-semibold shadow-2xl backdrop-blur-md"
   >
     <button
       onclick={() => (viewMode = 'all')}
@@ -284,6 +284,25 @@
       <span>{_lang.byObject}</span>
     </button>
   </div>
+
+  <!-- Crawlable Object Hub Links -->
+  {#if groupsList.some((g) => g.id)}
+    <nav
+      aria-label={_lang.objects}
+      class="mx-auto mb-8 flex max-w-4xl flex-wrap items-center justify-center gap-2"
+    >
+      {#each groupsList.filter((g) => g.id) as group (group.id)}
+        <a
+          href="/{_state.selectedLang}/gallery/object/{group.id}"
+          class="text-text-muted hover:text-primary hover:border-primary/40 flex items-center gap-1.5 rounded-full border border-white/10 bg-slate-950/50 px-3 py-1 text-xs font-semibold transition-colors duration-200 md:text-sm"
+        >
+          <span>{group.name}</span>
+          <span class="text-primary/80 text-[11px] font-bold">({group.posts.length})</span
+          >
+        </a>
+      {/each}
+    </nav>
+  {/if}
 
   {#if viewMode === 'all'}
     <!-- Normal Grid View -->

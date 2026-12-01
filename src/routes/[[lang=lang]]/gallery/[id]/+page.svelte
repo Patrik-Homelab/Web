@@ -32,6 +32,16 @@
     Boolean((_langDynamic[data.post.content_md] || '').trim())
   );
   const descriptionText = $derived((_langDynamic[data.post.description] || '').trim());
+  const fallbackImageAlt = $derived.by(() => {
+    const parts = [
+      (_langDynamic[data.post.title] || '').trim(),
+      ...data.objects.map((o) => (_langDynamic[o.name] || '').trim()),
+      data.post.equipment[0]?.name
+    ].filter(Boolean);
+    return parts.join(' – ');
+  });
+  const getImageAlt = (altKey: string) =>
+    (_langDynamic[altKey] || '').trim() || fallbackImageAlt;
   const totalLightSeconds = $derived(
     data.post.exposures
       .filter((ex) => ex.type === 'light')
@@ -314,7 +324,9 @@
         >
           <Image
             name={data.post.images[selectedImage].name}
-            alt={_langDynamic[data.post.images[selectedImage].alt_text]}
+            alt={getImageAlt(data.post.images[selectedImage].alt_text)}
+            loading="eager"
+            fetchpriority="high"
             class="h-full w-full object-contain"
           />
           <div
@@ -473,11 +485,12 @@
                 >{data.objects.length === 1 ? _lang.object : _lang.objects}:</span
               >
               {#each data.objects as obj (obj.id)}
-                <span
-                  class="bg-primary/20 text-primary border-primary/25 rounded-full border px-3 py-0.5 text-sm font-bold"
+                <a
+                  href="/{_state.selectedLang}/gallery/object/{obj.id}"
+                  class="bg-primary/20 text-primary border-primary/25 hover:bg-primary/30 rounded-full border px-3 py-0.5 text-sm font-bold transition-colors duration-200"
                 >
                   {_langDynamic[obj.name]}
-                </span>
+                </a>
               {/each}
             </div>
           {/if}
@@ -582,7 +595,9 @@
           >
             <Image
               name={data.post.images[selectedImage].name}
-              alt={_langDynamic[data.post.images[selectedImage].alt_text]}
+              alt={getImageAlt(data.post.images[selectedImage].alt_text)}
+              loading="eager"
+              fetchpriority="high"
               class="max-h-[520px] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.01]"
             />
           </button>
@@ -594,9 +609,10 @@
         </div>
       {/if}
 
-      <!-- Tab Content Area -->
-      {#if hasArticleContent && section === 'article'}
+      <!-- Tab Content Area (both panels stay in SSR DOM for SEO) -->
+      {#if hasArticleContent}
         <div
+          class:hidden={section !== 'article'}
           class="rounded-2xl border border-white/5 bg-slate-950/40 p-6 text-base leading-relaxed shadow-2xl backdrop-blur-md"
         >
           <Markdown
@@ -604,7 +620,12 @@
             content={_langDynamic[data.post.content_md]}
           />
         </div>
-      {:else}
+      {/if}
+
+      <div
+        class:hidden={hasArticleContent && section === 'article'}
+        class="flex flex-col gap-6"
+      >
         <!-- Exposure Detailed Log -->
         {#if data.post.exposures.length > 0}
           <div class="flex flex-col gap-3">
@@ -712,7 +733,7 @@
             </div>
           </div>
         {/if}
-      {/if}
+      </div>
     </div>
   </div>
 

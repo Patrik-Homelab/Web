@@ -1,8 +1,9 @@
+import { CANONICAL_ORIGIN } from '$/lib/seo';
 import { gatherTranslations } from '$/lib/server/functions';
 import { conn } from '$/lib/server/variables';
 import type { PageServerLoad } from './$types';
 
-export const load = (async ({ parent, url }) => {
+export const load = (async ({ parent }) => {
   const parentData = await parent();
 
   const articles = await conn
@@ -129,8 +130,13 @@ export const load = (async ({ parent, url }) => {
       description: parentData.lang.gallery.skyMapSubtitle,
       image:
         images.length > 0
-          ? `${url.origin}/image/${images[0].name}?format=jpg&quality=75`
-          : undefined
+          ? `${CANONICAL_ORIGIN}/image/${images[0].name}?format=jpg&quality=75`
+          : undefined,
+      breadcrumbs: [
+        { name: parentData.lang.navigation.home, path: '/' },
+        { name: parentData.lang.navigation.gallery, path: '/gallery' },
+        { name: parentData.lang.gallery.skyMapTitle, path: '/gallery/sky-map' }
+      ]
     }
   };
 }) satisfies PageServerLoad;
