@@ -303,7 +303,7 @@ export const load = (async ({ params, parent }) => {
     ...(equipment.length > 0
       ? {
           mentions: equipment.map((eq) => ({
-            '@type': 'Product',
+            '@type': 'Thing',
             name: eq.name,
             ...(eq.link ? { url: eq.link } : {})
           }))
