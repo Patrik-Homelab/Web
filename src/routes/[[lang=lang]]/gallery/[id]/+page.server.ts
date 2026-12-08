@@ -256,6 +256,9 @@ export const load = (async ({ params, parent }) => {
       copyrightHolder: {
         '@id': `${CANONICAL_ORIGIN}/#person`
       },
+      copyrightNotice: `© ${new Date(post.created_at).getFullYear()} Patrik Mintěl`,
+      license: 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
+      acquireLicensePage: buildCanonicalUrl(parentData.selectedLang, '/contact'),
       creditText: 'Patrik Mintěl',
       keywords: keywords.join(', '),
       ...(exifData.length > 0 ? { exifData } : {})
