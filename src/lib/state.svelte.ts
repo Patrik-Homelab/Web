@@ -18,6 +18,7 @@ type State = {
   path: string;
   userState: UserState;
   starsEnabled?: boolean;
+  alterEgo?: boolean;
   meta?: PageMeta;
 };
 

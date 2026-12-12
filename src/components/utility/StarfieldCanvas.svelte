@@ -42,14 +42,29 @@
     { color: '#ffbd7f', glow: 'rgba(255, 189, 127, 0.45)', weight: 0.05 } // M amber-red
   ];
 
+  // Dark-purple / neon-pink alter-ego star palette
+  const ALTER_EGO_PALETTE = [
+    { color: '#f472b6', glow: 'rgba(244, 114, 182, 0.55)', weight: 0.22 }, // neon pink
+    { color: '#e879f9', glow: 'rgba(232, 121, 249, 0.5)', weight: 0.2 }, // fuchsia
+    { color: '#c084fc', glow: 'rgba(192, 132, 252, 0.5)', weight: 0.24 }, // electric violet
+    { color: '#f5d0fe', glow: 'rgba(245, 208, 254, 0.45)', weight: 0.18 }, // soft lavender-white
+    { color: '#818cf8', glow: 'rgba(129, 140, 248, 0.48)', weight: 0.1 }, // periwinkle LED
+    { color: '#fda4af', glow: 'rgba(253, 164, 175, 0.45)', weight: 0.06 } // warm rose-peach
+  ];
+
+  const DEFAULT_BG =
+    'contain: strict; background: radial-gradient(circle at 22% 32%, rgba(234, 88, 12, 0.045), transparent 42%), radial-gradient(circle at 78% 26%, rgba(56, 189, 248, 0.04), transparent 45%), radial-gradient(circle at 55% 75%, rgba(168, 85, 247, 0.035), transparent 48%), #030305;';
+  const ALTER_EGO_BG =
+    'contain: strict; background: radial-gradient(circle at 22% 32%, rgba(236, 72, 153, 0.14), transparent 45%), radial-gradient(circle at 78% 26%, rgba(99, 102, 241, 0.12), transparent 46%), radial-gradient(circle at 55% 75%, rgba(147, 51, 234, 0.16), transparent 50%), #090312;';
+
   let canvas: HTMLCanvasElement;
   let isVisible = $state(true);
 
-  function pickSpectralColorIndex(): number {
+  function pickSpectralColorIndex(palette: typeof SPECTRAL_PALETTE): number {
     const r = Math.random();
     let acc = 0;
-    for (let i = 0; i < SPECTRAL_PALETTE.length; i++) {
-      acc += SPECTRAL_PALETTE[i].weight;
+    for (let i = 0; i < palette.length; i++) {
+      acc += palette[i].weight;
       if (r <= acc) return i;
     }
     return 2;
@@ -73,6 +88,8 @@
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isAlterEgo = Boolean(_state.alterEgo);
+    const activePalette = isAlterEgo ? ALTER_EGO_PALETTE : SPECTRAL_PALETTE;
     const enabled = _state.starsEnabled !== false && !prefersReducedMotion && isVisible;
 
     if (!canvas) return;
@@ -102,7 +119,7 @@
     const buildStarSprites = () => {
       const spriteRadiusCss = 8; // covers halo up to 2.6x radius
       const sizePx = Math.ceil(spriteRadiusCss * 2 * dpr);
-      starSprites = SPECTRAL_PALETTE.map((item) => {
+      starSprites = activePalette.map((item) => {
         const sCanvas = document.createElement('canvas');
         sCanvas.width = sizePx;
         sCanvas.height = sizePx;
@@ -135,8 +152,8 @@
       stars = Array.from({ length: count }, (_, idx) => {
         const layerRoll = Math.random();
         const layer = layerRoll < 0.58 ? 0 : layerRoll < 0.86 ? 1 : 2;
-        const paletteIdx = pickSpectralColorIndex();
-        const spectral = SPECTRAL_PALETTE[paletteIdx];
+        const paletteIdx = pickSpectralColorIndex(activePalette);
+        const spectral = activePalette[paletteIdx];
         const isBright = layer === 2 && idx % 7 === 0;
         const radius =
           layer === 0
@@ -194,7 +211,9 @@
         ? (Math.PI * (135 + (Math.random() * 22 - 11))) / 180
         : (Math.PI * (35 + (Math.random() * 22 - 11))) / 180;
       const speed = 13 + Math.random() * 9;
-      const palette = ['#f8fafc', '#bae6fd', '#fde68a'];
+      const palette = isAlterEgo
+        ? ['#f472b6', '#e879f9', '#c084fc']
+        : ['#f8fafc', '#bae6fd', '#fde68a'];
       shootingStars.push({
         x: startX,
         y: startY,
@@ -325,8 +344,14 @@
 
         const tailGrad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
         tailGrad.addColorStop(0, m.color);
-        tailGrad.addColorStop(0.35, 'rgba(186, 230, 253, 0.45)');
-        tailGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+        tailGrad.addColorStop(
+          0.35,
+          isAlterEgo ? 'rgba(232, 121, 249, 0.45)' : 'rgba(186, 230, 253, 0.45)'
+        );
+        tailGrad.addColorStop(
+          1,
+          isAlterEgo ? 'rgba(147, 51, 234, 0)' : 'rgba(186, 230, 253, 0)'
+        );
 
         ctx.save();
         ctx.globalAlpha = opacity * 0.9;
@@ -370,6 +395,6 @@
 
 <canvas
   bind:this={canvas}
-  style="contain: strict; background: radial-gradient(circle at 22% 32%, rgba(234, 88, 12, 0.045), transparent 42%), radial-gradient(circle at 78% 26%, rgba(56, 189, 248, 0.04), transparent 45%), radial-gradient(circle at 55% 75%, rgba(168, 85, 247, 0.035), transparent 48%), #030305;"
+  style={_state.alterEgo ? ALTER_EGO_BG : DEFAULT_BG}
   class="pointer-events-none fixed inset-0 -z-10 h-full w-full overflow-hidden"
 ></canvas>
