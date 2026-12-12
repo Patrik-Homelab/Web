@@ -124,6 +124,7 @@
     const orbitCtx = orbitCanvas.getContext('2d');
     let cachedRollRad = NaN;
     let cachedTiltRatio = NaN;
+    let cachedAlterEgo = Boolean(_state.alterEgo);
     let orbitCacheDirty = true;
 
     // Pre-rendered planet sprites (eliminates all per-frame createRadialGradient & ring strokes)
@@ -255,10 +256,15 @@
       sCtx.restore();
     }
 
-    const updateOrbitCache = (rollRad: number, tiltRatio: number) => {
+    const updateOrbitCache = (
+      rollRad: number,
+      tiltRatio: number,
+      isAlterEgo: boolean
+    ) => {
       if (!orbitCtx) return;
       cachedRollRad = rollRad;
       cachedTiltRatio = tiltRatio;
+      cachedAlterEgo = isAlterEgo;
       orbitCacheDirty = false;
 
       orbitCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -285,7 +291,9 @@
         orbitCtx.beginPath();
         orbitCtx.ellipse(0, 0, rx, ry, 0, Math.PI, 0);
         orbitCtx.setLineDash([4, 6]);
-        orbitCtx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        orbitCtx.strokeStyle = isAlterEgo
+          ? 'rgba(216, 180, 254, 0.2)'
+          : 'rgba(255, 255, 255, 0.14)';
         orbitCtx.lineWidth = 1.2;
         orbitCtx.stroke();
         orbitCtx.restore();
@@ -305,17 +313,27 @@
         orbitCtx.beginPath();
         orbitCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
         orbitCtx.setLineDash([]);
-        orbitCtx.strokeStyle = 'rgba(2, 6, 23, 0.75)';
+        orbitCtx.strokeStyle = isAlterEgo
+          ? 'rgba(15, 5, 28, 0.8)'
+          : 'rgba(2, 6, 23, 0.75)';
         orbitCtx.lineWidth = 3.6;
         orbitCtx.stroke();
 
         // High-contrast luminous front orbit line
         const frontGrad = orbitCtx.createLinearGradient(-rx, 0, rx, 0);
-        frontGrad.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
-        frontGrad.addColorStop(0.25, 'rgba(254, 240, 138, 0.75)');
-        frontGrad.addColorStop(0.5, 'rgba(253, 224, 71, 0.95)');
-        frontGrad.addColorStop(0.75, 'rgba(254, 240, 138, 0.75)');
-        frontGrad.addColorStop(1, 'rgba(255, 255, 255, 0.2)');
+        if (isAlterEgo) {
+          frontGrad.addColorStop(0, 'rgba(192, 132, 252, 0.22)');
+          frontGrad.addColorStop(0.25, 'rgba(232, 121, 249, 0.78)');
+          frontGrad.addColorStop(0.5, 'rgba(244, 114, 182, 0.95)');
+          frontGrad.addColorStop(0.75, 'rgba(232, 121, 249, 0.78)');
+          frontGrad.addColorStop(1, 'rgba(192, 132, 252, 0.22)');
+        } else {
+          frontGrad.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
+          frontGrad.addColorStop(0.25, 'rgba(254, 240, 138, 0.75)');
+          frontGrad.addColorStop(0.5, 'rgba(253, 224, 71, 0.95)');
+          frontGrad.addColorStop(0.75, 'rgba(254, 240, 138, 0.75)');
+          frontGrad.addColorStop(1, 'rgba(255, 255, 255, 0.2)');
+        }
 
         orbitCtx.beginPath();
         orbitCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
@@ -385,7 +403,9 @@
       sinRoll: number
     ) => {
       // 1. Asteroid belt particles
-      ctx.fillStyle = 'rgba(254, 243, 199, 0.42)';
+      ctx.fillStyle = _state.alterEgo
+        ? 'rgba(245, 208, 254, 0.48)'
+        : 'rgba(254, 243, 199, 0.42)';
       ctx.beginPath();
       for (const rock of ASTEROID_BELT) {
         const deg = normalizeDegrees(
@@ -593,13 +613,15 @@
       const cosRoll = Math.cos(rollRad);
       const sinRoll = Math.sin(rollRad);
 
-      // Rebuild cached orbit layer when tilt/roll changes
+      // Rebuild cached orbit layer when tilt/roll or theme changes
+      const isAlterEgo = Boolean(_state.alterEgo);
       if (
         orbitCacheDirty ||
+        isAlterEgo !== cachedAlterEgo ||
         Math.abs(rollRad - cachedRollRad) > 0.0015 ||
         Math.abs(tiltRatio - cachedTiltRatio) > 0.0015
       ) {
-        updateOrbitCache(rollRad, tiltRatio);
+        updateOrbitCache(rollRad, tiltRatio, isAlterEgo);
       }
 
       ctx.clearRect(0, 0, width, height);
@@ -628,12 +650,13 @@
       ctx.restore();
 
       // Highlight Sun if hovered
-      // Highlight Sun if hovered
       if (hoveredBody?.id === 'sun') {
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, sunRadius + 6, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)';
+        ctx.strokeStyle = isAlterEgo
+          ? 'rgba(244, 114, 182, 0.95)'
+          : 'rgba(253, 224, 71, 0.9)';
         ctx.lineWidth = 2.2;
         ctx.setLineDash([6, 4]);
         ctx.stroke();
@@ -786,30 +809,59 @@
       class="pointer-events-none relative z-10 flex h-[80px] w-[80px] items-center justify-center rounded-full sm:h-[105px] sm:w-[105px] md:h-[120px] md:w-[120px]"
     >
       <div
-        class="relative h-full w-full overflow-hidden rounded-full border-2 border-amber-200/80 bg-slate-900 shadow-[0_0_45px_8px_rgba(251,191,36,0.45),0_0_90px_20px_rgba(234,88,12,0.25)] transition-transform duration-300"
+        class={[
+          'relative h-full w-full overflow-hidden rounded-full border-2 bg-slate-900 transition-all duration-500',
+          _state.alterEgo
+            ? 'border-fuchsia-300/90 shadow-[0_0_45px_8px_rgba(236,72,153,0.55),0_0_95px_22px_rgba(147,51,234,0.4)]'
+            : 'border-amber-200/80 shadow-[0_0_45px_8px_rgba(251,191,36,0.45),0_0_90px_20px_rgba(234,88,12,0.25)]'
+        ].join(' ')}
       >
-        <picture>
-          <source
-            srcset="/images/Image-400.webp 400w, /images/Image-800.webp 800w"
-            type="image/webp"
-            sizes="(max-width: 640px) 160px, 300px"
-          />
-          <source
-            srcset="/images/Image-400.jpg 400w, /images/Image-800.jpg 800w"
-            type="image/jpeg"
-            sizes="(max-width: 640px) 160px, 300px"
-          />
-          <img
-            src="/images/Image-400.jpg"
-            alt="Patrik Mintěl Profile"
-            loading="eager"
-            decoding="async"
-            fetchpriority="high"
-            width="120"
-            height="120"
-            class="h-full w-full object-cover object-center"
-          />
-        </picture>
+        {#if _state.alterEgo}
+          <picture>
+            <source
+              srcset="/images/AlterEgo-400.webp 400w, /images/AlterEgo-800.webp 800w"
+              type="image/webp"
+              sizes="(max-width: 640px) 160px, 300px"
+            />
+            <source
+              srcset="/images/AlterEgo-400.jpg 400w, /images/AlterEgo-800.jpg 800w"
+              type="image/jpeg"
+              sizes="(max-width: 640px) 160px, 300px"
+            />
+            <img
+              src="/images/AlterEgo-400.jpg"
+              alt="Patrik Mintěl Alter Ego Profile"
+              loading="eager"
+              decoding="async"
+              width="120"
+              height="120"
+              class="h-full w-full object-cover object-center"
+            />
+          </picture>
+        {:else}
+          <picture>
+            <source
+              srcset="/images/Image-400.webp 400w, /images/Image-800.webp 800w"
+              type="image/webp"
+              sizes="(max-width: 640px) 160px, 300px"
+            />
+            <source
+              srcset="/images/Image-400.jpg 400w, /images/Image-800.jpg 800w"
+              type="image/jpeg"
+              sizes="(max-width: 640px) 160px, 300px"
+            />
+            <img
+              src="/images/Image-400.jpg"
+              alt="Patrik Mintěl Profile"
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+              width="120"
+              height="120"
+              class="h-full w-full object-cover object-center"
+            />
+          </picture>
+        {/if}
       </div>
     </div>
 
